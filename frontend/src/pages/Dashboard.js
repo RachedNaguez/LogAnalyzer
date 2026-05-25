@@ -1,0 +1,26 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { motion } from 'framer-motion';
+import { Activity, ShieldAlert, Clock, ArrowUpRight, TrendingUp, FileText, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { analysisService } from '../services/api';
+export default function Dashboard() {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    useEffect(() => {
+        analysisService.getDashboardData()
+            .then(setData)
+            .catch(console.error)
+            .finally(() => setLoading(false));
+    }, []);
+    if (loading) {
+        return (_jsx("div", { className: "h-96 flex items-center justify-center", children: _jsx(Loader2, { className: "w-8 h-8 animate-spin text-indigo-600" }) }));
+    }
+    const stats = [
+        { label: 'Total Analyses', value: data?.stats.total_analyses.toString() || '0', icon: Activity, color: 'text-blue-600', bg: 'bg-blue-50' },
+        { label: 'Issues Found', value: data?.stats.issues_found.toString() || '0', icon: ShieldAlert, color: 'text-amber-600', bg: 'bg-amber-50' },
+        { label: 'Avg. Time', value: data?.stats.avg_time || '0s', icon: Clock, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+        { label: 'Efficiency', value: data?.stats.efficiency || '0%', icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    ];
+    return (_jsxs("div", { className: "space-y-8", children: [_jsxs("div", { children: [_jsx("h1", { className: "text-2xl font-bold text-slate-900", children: "System Overview" }), _jsx("p", { className: "text-slate-500", children: "Welcome back, here's what's happening with your logs." })] }), _jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4", children: stats.map((stat, index) => (_jsxs(motion.div, { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay: index * 0.1 }, className: "bg-white p-6 rounded-2xl border border-slate-200 shadow-sm", children: [_jsxs("div", { className: "flex items-center justify-between mb-4", children: [_jsx("div", { className: `p-2 rounded-lg ${stat.bg} ${stat.color}`, children: _jsx(stat.icon, { className: "w-6 h-6" }) }), _jsx("span", { className: "text-xs font-medium text-slate-400", children: "Lifetime" })] }), _jsxs("div", { className: "space-y-1", children: [_jsx("h3", { className: "text-3xl font-bold text-slate-900", children: stat.value }), _jsx("p", { className: "text-sm font-medium text-slate-500", children: stat.label })] })] }, stat.label))) }), _jsxs("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-8", children: [_jsxs("div", { className: "lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden", children: [_jsxs("div", { className: "p-6 border-b border-slate-100 flex items-center justify-between", children: [_jsx("h2", { className: "text-lg font-bold text-slate-900", children: "Recent Analyses" }), _jsxs(Link, { to: "/history", className: "text-sm font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1", children: ["View All ", _jsx(ArrowUpRight, { className: "w-4 h-4" })] })] }), _jsx("div", { className: "divide-y divide-slate-100", children: data?.recent_analyses.length ? data.recent_analyses.map((item) => (_jsxs("div", { className: "p-4 hover:bg-slate-50 transition-colors flex items-center justify-between", children: [_jsxs("div", { className: "flex items-center gap-4", children: [_jsx("div", { className: "w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500", children: _jsx(FileText, { className: "w-5 h-5" }) }), _jsxs("div", { children: [_jsx("h4", { className: "text-sm font-semibold text-slate-900", children: item.filename }), _jsx("p", { className: "text-xs text-slate-500", children: new Date(item.timestamp).toLocaleString() })] })] }), _jsxs("div", { className: "flex items-center gap-4", children: [_jsx("div", { className: `px-2.5 py-0.5 rounded-full text-xs font-bold ${item.status === 'success' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`, children: item.status }), _jsx("span", { className: "text-sm font-medium text-slate-400", children: item.file_size })] })] }, item.id))) : (_jsx("div", { className: "p-12 text-center text-slate-500 text-sm", children: "No recent analyses found." })) })] }), _jsxs("div", { className: "bg-indigo-600 rounded-2xl p-8 text-white flex flex-col justify-between relative overflow-hidden shadow-lg shadow-indigo-200", children: [_jsxs("div", { className: "relative z-10", children: [_jsx("h2", { className: "text-2xl font-bold mb-4", children: "Start New Analysis" }), _jsx("p", { className: "text-indigo-100 mb-8", children: "Upload your latest log files and get instant AI-driven insights and troubleshooting steps." })] }), _jsx(Link, { to: "/analyze", className: "bg-white text-indigo-600 font-bold py-3 px-6 rounded-xl text-center hover:bg-indigo-50 transition-colors relative z-10", children: "Analyze Now" }), _jsx("div", { className: "absolute top-[-20%] right-[-20%] w-64 h-64 bg-indigo-500 rounded-full opacity-20 blur-3xl" }), _jsx("div", { className: "absolute bottom-[-20%] left-[-20%] w-64 h-64 bg-indigo-400 rounded-full opacity-10 blur-3xl" })] })] })] }));
+}
